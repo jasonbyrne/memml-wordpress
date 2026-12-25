@@ -2132,7 +2132,7 @@ final class Memml_Renderer {
 	 * @param string $feed Feed identifier.
 	 * @return array|WP_Error
 	 */
-	private function get_client_result( $feed ) {
+	public function get_client_result( $feed ) {
 		$options = Memml_Settings::get_options();
 
 		if ( '' === $options['organization_key'] ) {
@@ -2151,6 +2151,8 @@ final class Memml_Renderer {
 				self::$feed_results[ $cache_key ] = $client->get_volunteer_opportunities( $options['organization_key'] );
 			} elseif ( 'committees' === $feed ) {
 				self::$feed_results[ $cache_key ] = $client->get_committees( $options['organization_key'] );
+			} elseif ( 'projects' === $feed ) {
+				self::$feed_results[ $cache_key ] = $client->get_projects( $options['organization_key'] );
 			} else {
 				self::$feed_results[ $cache_key ] = $client->get_events( $options['organization_key'] );
 			}
@@ -3375,7 +3377,7 @@ final class Memml_Renderer {
 	 *
 	 * @return bool
 	 */
-	private function shows_editor_notices() {
+	public function shows_editor_notices() {
 		if ( self::$editor_preview ) {
 			return true;
 		}

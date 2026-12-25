@@ -1237,3 +1237,123 @@
 	color: var(--memml-warning);
 	font-style: italic;
 }
+
+/* One project's fundraising progress. */
+:where(.memml-calendar--fundraising) {
+	display: grid;
+	gap: 0.6rem;
+	padding: calc(var(--memml-spacing) * 1.25);
+	border: 1px solid var(--memml-border);
+	border-radius: var(--memml-radius);
+	background: var(--memml-card-background);
+	box-shadow: var(--memml-shadow);
+	color: var(--memml-text);
+	overflow-wrap: anywhere;
+}
+
+:where(.memml-calendar--fundraising) > p {
+	margin: 0;
+}
+
+.memml-calendar .memml-calendar__fundraising-total {
+	font-size: 1.35rem;
+	font-weight: 650;
+	line-height: 1.3;
+}
+
+.memml-calendar .memml-calendar__fundraising-reached {
+	font-weight: 650;
+}
+
+.memml-calendar .memml-calendar__fundraising-detail,
+.memml-calendar .memml-calendar__fundraising-date {
+	color: var(--memml-muted);
+	font-size: 0.9rem;
+}
+
+:where(.memml-calendar__fundraising-bar) {
+	display: flex;
+	height: 0.9rem;
+	overflow: hidden;
+	border-radius: var(--memml-radius);
+	background: color-mix(in srgb, var(--memml-border) 60%, transparent);
+}
+
+:where(.memml-calendar__fundraising-raised) {
+	background: var(--memml-accent);
+}
+
+/* Stripes set pledges apart from money received without relying on color. */
+:where(.memml-calendar__fundraising-pledged) {
+	background: repeating-linear-gradient(-45deg, var(--memml-accent) 0 0.25rem, color-mix(in srgb, var(--memml-accent) 35%, transparent) 0.25rem 0.5rem);
+}
+
+/* One project's sponsors, grouped by level. */
+:where(.memml-calendar--sponsors) {
+	display: grid;
+	gap: calc(var(--memml-spacing) * 1.5);
+}
+
+:where(.memml-calendar--sponsors) > p {
+	margin: 0;
+}
+
+:where(.memml-calendar__sponsor-list) {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+	gap: 0.75rem;
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+:where(.memml-calendar__sponsor-list) > li {
+	margin: 0;
+}
+
+:where(.memml-calendar__sponsor) {
+	display: flex;
+	box-sizing: border-box;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	min-height: 5.5rem;
+	padding: 0.75rem;
+	border: 1px solid var(--memml-border);
+	border-radius: var(--memml-radius);
+	background: var(--memml-card-background);
+	color: var(--memml-text);
+	font-weight: 600;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+	text-align: center;
+}
+
+/* Logos are drawn for white paper, so they keep it on dark themes. The text
+   color is for the name shown when a logo cannot load. */
+:where(.memml-calendar__sponsor--logo) {
+	background: #fff;
+	color: #1f2430;
+}
+
+/* Out-ranks theme link colors, like the buttons above. */
+.memml-calendar a.memml-calendar__sponsor {
+	color: var(--memml-text);
+	text-decoration: none;
+}
+
+.memml-calendar a.memml-calendar__sponsor--logo {
+	color: #1f2430;
+}
+
+.memml-calendar a.memml-calendar__sponsor:hover {
+	border-color: var(--memml-accent);
+	text-decoration: underline;
+}
+
+/* A shared box keeps wide and tall logos looking the same size. */
+.memml-calendar .memml-calendar__sponsor-logo {
+	width: 100%;
+	height: 4rem;
+	object-fit: contain;
+}

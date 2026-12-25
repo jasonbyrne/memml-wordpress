@@ -606,6 +606,75 @@ final class Memml_Feed_Client_Test extends TestCase {
 	}
 
 	/**
+	 * The projects method requests the contract filename and counts projects.
+	 *
+	 * @return void
+	 */
+	public function test_projects_feed_uses_versioned_contract_url() {
+		$projects = json_decode(
+			file_get_contents( dirname( __DIR__ ) . '/fixtures/projects.json' ), // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local test fixture.
+			true
+		);
+
+		Functions\expect( 'get_transient' )->once()->andReturn( false );
+		Functions\expect( 'wp_remote_get' )
+			->once()
+			->with( 'https://memml.com/api/public/v1/river-city-neighbors/projects.json', Mockery::type( 'array' ) )
+			->andReturn( $this->http_response( 200, $projects, '"projects-v1"' ) );
+		Functions\expect( 'set_transient' )->once();
+
+		$result = ( new Memml_Feed_Client() )->get_projects( 'river-city-neighbors' );
+
+		self::assertSame( $projects, $result['data'] );
+	}
+
+	/**
+	 * A copy older than the stale lifetime is not shown, however recently a
+	 * failed check saved the record again.
+	 *
+	 * @return void
+	 */
+	public function test_outage_stops_showing_a_copy_after_the_stale_lifetime() {
+		$cached               = $this->cache_record( time() - 600000 );
+		$cached['fetched_at'] = time() - Memml_Feed_Client::DEFAULT_STALE_TTL;
+		$cached['error']      = array(
+			'code'        => 'memml_network_error',
+			'message'     => 'Memml could not be reached. Please try again.',
+			'allow_stale' => true,
+			'failed_at'   => time() - 90,
+		);
+
+		Functions\expect( 'get_transient' )->twice()->andReturn( $cached );
+		Functions\expect( 'wp_remote_get' )
+			->once()
+			->with(
+				Mockery::type( 'string' ),
+				Mockery::on(
+					static function ( $request ) {
+						return ! isset( $request['headers']['If-None-Match'] );
+					}
+				)
+			)
+			->andReturn( new WP_Error( 'http_request_failed', 'Connection timed out.' ) );
+		Functions\expect( 'set_transient' )
+			->once()
+			->with(
+				Mockery::type( 'string' ),
+				Mockery::on(
+					static function ( $record ) {
+						return ! isset( $record['data'] ) && isset( $record['error'] );
+					}
+				),
+				Mockery::type( 'int' )
+			);
+
+		$client = new Memml_Feed_Client();
+
+		self::assertInstanceOf( WP_Error::class, $client->get_events( 'river-city-neighbors' ) );
+		self::assertSame( 'error', $client->get_feed_status( 'river-city-neighbors', 'events' )['state'] );
+	}
+
+	/**
 	 * Creates a cache record.
 	 *
 	 * @param int $expires_at Fresh-cache expiration timestamp.

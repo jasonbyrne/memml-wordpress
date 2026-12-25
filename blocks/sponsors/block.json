@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "memml/sponsors",
+  "version": "0.8.0",
+  "title": "Memml Sponsors",
+  "category": "widgets",
+  "icon": "awards",
+  "description": "Display one project's sponsors from Memml.",
+  "keywords": ["sponsors", "supporters", "logos", "event", "nonprofit"],
+  "textdomain": "memml",
+  "editorScript": "memml-block-editor",
+  "editorStyle": "memml-calendar",
+  "style": "memml-calendar",
+  "attributes": {
+    "project": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "supports": {
+    "html": false
+  }
+}

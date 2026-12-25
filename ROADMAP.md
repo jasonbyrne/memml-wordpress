@@ -106,8 +106,9 @@ What the plugin needs to know:
 | RM-013 | 0.7 Visitor experience | **PLANNED** | Reduce initial markup while preserving no-JavaScript navigation. |
 | RM-014 | 0.7 Visitor experience | **DONE** | Show Memml RSVP actions and keep a link to the Memml event page. |
 | RM-017 | 0.8 Getting involved | **PLANNED** | Add a Get involved block of the organization's Memml destinations. |
-| RM-018 | 0.8 Getting involved | **PLANNED** | Add an Our sponsors block that recognizes paid sponsors with their logos. |
+| RM-018 | 0.8 Getting involved | **DONE** | Add a Sponsors block that recognizes a project's paid sponsors with their logos. |
 | RM-019 | 0.8 Getting involved | **PLANNED** | Add a Join block that lists membership levels with join links. |
+| RM-022 | 0.8 Getting involved | **DONE** | Add a Fundraising block that shows a project's progress toward its goal. |
 
 ## 0.5 — Admin-first controls
 
@@ -595,9 +596,8 @@ with different content share one shape.
 Planned 2026-11-08 alongside Memml's self-service home (Memml roadmap M12
 phase 4). The organization's own website stays its home page; these blocks are
 how the things a visitor can do with the organization (volunteer, give, join,
-see their own records) reach it. Each block depends on a Memml public feed that
-does not exist yet and is recorded in Memml's `docs/features/public-feeds.md`
-under "Planned with the self-service home". None of these items can start until
+see their own records) reach it. Each block depends on a Memml public feed,
+recorded in Memml's `docs/features/public-feeds.md`, and cannot start until
 its feed ships. As with existing feeds, the plugin never builds Memml page URLs
 itself; it uses the URLs each feed supplies, so Memml can move its public pages
 (planned: under `memml.com/<organization_key>`) without breaking a site.
@@ -621,22 +621,21 @@ destination links.
 with block overrides, an accessible empty state when the feed lists nothing,
 caching consistent with the existing feeds, tests, README and readme.txt usage.
 
-### RM-018 — Our sponsors block
+### RM-018 — Sponsors block
 
-**Status:** PLANNED
+**Status:** DONE — completed 2026-12-25
 
-**Depends on:** Memml `sponsors.json`.
+**Depends on:** Memml `projects.json`, live 2026-12-25.
 
-Show paid sponsors whose sponsorship includes a "Logo on website" benefit,
-grouped by project and ordered by level, with the logo the sponsor chose, their
-name, and a link to their site. Text fallback when a sponsor has no logo. An
-administrator can limit the block to one project (for example, a single event's
-sponsors). Rendering this block is how an organization delivers the "Logo on
-website" benefit, so it must never show a sponsor the feed does not list.
+The Memml Sponsors block and `[memml_sponsors project="…"]` show one project's
+sponsors in the feed's order, under a heading for each level: the logo, or the
+name when there is none, linked to the sponsor's website. A Become a sponsor
+button appears while the feed supplies the sign-up address. The project is the
+only setting. This replaces the plan for a `sponsors.json` feed limited to
+sponsors with a "Logo on website" benefit: Memml now lists every Paid sponsor
+unless it is marked "Don't list publicly", and the block shows exactly that list.
 
-**Completion criteria:** block and shortcode, project filter, accessible logo
-alt text from the sponsor name, image sizing that keeps mixed logos even,
-tests, README and readme.txt usage.
+Memml's donor list, if it is built, joins this block.
 
 ### RM-019 — Join block
 
@@ -652,6 +651,19 @@ advertising joining.
 **Completion criteria:** block and shortcode, card and list layouts consistent
 with existing list styles, editor-only notice when membership is not
 advertised, tests, README and readme.txt usage.
+
+### RM-022 — Fundraising block
+
+**Status:** DONE — completed 2026-12-25
+
+**Depends on:** Memml `projects.json`, live 2026-12-25.
+
+The Memml Fundraising block and `[memml_fundraising project="…"]` show one
+project's name, the amount raised and pledged, the bar when there is a goal, the
+date, the button, and the note, worded as in Memml's own preview. The project is
+the only setting. When the feed has nothing for the project, visitors see
+nothing and signed-in editors see why, on the page as well as in the editor. The
+saved copy of every feed is now limited to seven days from Memml's last answer.
 
 ## Deferred until demand is demonstrated
 

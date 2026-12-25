@@ -340,15 +340,16 @@ final class Memml_Settings {
 			'events'     => __( 'Events', 'memml' ),
 			'volunteers' => __( 'Volunteer opportunities', 'memml' ),
 			'committees' => __( 'Committees', 'memml' ),
+			'projects'   => __( 'Projects', 'memml' ),
 		);
 	}
 
 	/**
 	 * Gets the status of each feed listed in the Status section.
 	 *
-	 * Events and volunteer opportunities are always listed. Committees are
-	 * listed once a page has shown them, so sites without a committee roster
-	 * are not asked about a feed they do not use.
+	 * Events and volunteer opportunities are always listed. Committees and
+	 * projects are listed once a page has shown them, so sites are not asked
+	 * about a feed they do not use.
 	 *
 	 * @param Memml_Feed_Client $client           Feed client.
 	 * @param string            $organization_key Memml organization key.
@@ -360,7 +361,7 @@ final class Memml_Settings {
 		foreach ( array_keys( Memml_Feed_Client::FEEDS ) as $feed ) {
 			$status = $client->get_feed_status( $organization_key, $feed );
 
-			if ( 'committees' !== $feed || 'not_loaded' !== $status['state'] ) {
+			if ( ! in_array( $feed, array( 'committees', 'projects' ), true ) || 'not_loaded' !== $status['state'] ) {
 				$statuses[ $feed ] = $status;
 			}
 		}
@@ -517,7 +518,9 @@ final class Memml_Settings {
 			case 'error':
 				return array(
 					'label'   => __( 'Not available', 'memml' ),
-					'summary' => __( 'The latest check with Memml did not succeed and there is no copy to show, so calendars show a message instead of items. The plugin tries again shortly.', 'memml' ),
+					'summary' => isset( $status['feed'] ) && 'projects' === $status['feed']
+						? __( 'The latest check with Memml did not succeed and there is no copy to show, so fundraising and sponsors are hidden from visitors. The plugin tries again shortly.', 'memml' )
+						: __( 'The latest check with Memml did not succeed and there is no copy to show, so calendars show a message instead of items. The plugin tries again shortly.', 'memml' ),
 				);
 			default:
 				return array(

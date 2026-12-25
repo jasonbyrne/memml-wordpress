@@ -27,6 +27,13 @@ final class Memml_Plugin {
 	private $renderer;
 
 	/**
+	 * Project fundraising and sponsors renderer.
+	 *
+	 * @var Memml_Project_Renderer
+	 */
+	private $project_renderer;
+
+	/**
 	 * Full-page cache compatibility.
 	 *
 	 * @var Memml_Page_Cache
@@ -37,9 +44,10 @@ final class Memml_Plugin {
 	 * Constructor.
 	 */
 	public function __construct() {
-		$this->settings   = new Memml_Settings();
-		$this->renderer   = new Memml_Renderer();
-		$this->page_cache = new Memml_Page_Cache();
+		$this->settings         = new Memml_Settings();
+		$this->renderer         = new Memml_Renderer();
+		$this->project_renderer = new Memml_Project_Renderer( $this->renderer );
+		$this->page_cache       = new Memml_Page_Cache();
 	}
 
 	/**
@@ -58,6 +66,9 @@ final class Memml_Plugin {
 		add_shortcode( 'memml_events', array( $this->renderer, 'render_events' ) );
 		add_shortcode( 'memml_volunteers', array( $this->renderer, 'render_volunteers' ) );
 		add_shortcode( 'memml_committees', array( $this, 'render_committees_shortcode' ) );
+		add_shortcode( 'memml_fundraising', array( $this->project_renderer, 'render_fundraising' ) );
+		add_shortcode( 'memml_sponsors', array( $this->project_renderer, 'render_sponsors' ) );
+		add_action( 'rest_api_init', array( $this->project_renderer, 'register_rest_route' ) );
 	}
 
 	/**
@@ -97,11 +108,15 @@ final class Memml_Plugin {
 		$uses_block     = has_block( 'memml/calendar', $post ) ||
 			has_block( 'memml/events', $post ) ||
 			has_block( 'memml/volunteers', $post ) ||
-			has_block( 'memml/committees', $post );
+			has_block( 'memml/committees', $post ) ||
+			has_block( 'memml/fundraising', $post ) ||
+			has_block( 'memml/sponsors', $post );
 		$uses_shortcode = has_shortcode( $content, 'memml_calendar' ) ||
 			has_shortcode( $content, 'memml_events' ) ||
 			has_shortcode( $content, 'memml_volunteers' ) ||
-			has_shortcode( $content, 'memml_committees' );
+			has_shortcode( $content, 'memml_committees' ) ||
+			has_shortcode( $content, 'memml_fundraising' ) ||
+			has_shortcode( $content, 'memml_sponsors' );
 
 		if ( $uses_block || $uses_shortcode ) {
 			$this->renderer->enqueue_assets();
@@ -173,6 +188,14 @@ final class Memml_Plugin {
 		register_block_type(
 			MEMML_PLUGIN_DIR . 'blocks/committees',
 			array( 'render_callback' => array( $this->renderer, 'render_committees' ) )
+		);
+		register_block_type(
+			MEMML_PLUGIN_DIR . 'blocks/fundraising',
+			array( 'render_callback' => array( $this->project_renderer, 'render_fundraising' ) )
+		);
+		register_block_type(
+			MEMML_PLUGIN_DIR . 'blocks/sponsors',
+			array( 'render_callback' => array( $this->project_renderer, 'render_sponsors' ) )
 		);
 	}
 

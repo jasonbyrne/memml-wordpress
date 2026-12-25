@@ -467,18 +467,21 @@ final class Memml_Settings_Test extends TestCase {
 	}
 
 	/**
-	 * Committees are listed only once a page has shown them.
+	 * Committees and projects are listed only once a page has shown them.
 	 *
 	 * @return void
 	 */
-	public function test_feed_statuses_list_committees_once_loaded() {
-		$committees_loaded = false;
+	public function test_feed_statuses_list_optional_feeds_once_loaded() {
+		$optional_loaded = false;
 
 		Functions\when( 'get_transient' )->alias(
-			static function ( $key ) use ( &$committees_loaded ) {
-				$committees = 'memml_feed_' . md5( 'https://memml.com/api/public/v1/river-city-neighbors/committees.json' );
+			static function ( $key ) use ( &$optional_loaded ) {
+				$optional = array(
+					'memml_feed_' . md5( 'https://memml.com/api/public/v1/river-city-neighbors/committees.json' ),
+					'memml_feed_' . md5( 'https://memml.com/api/public/v1/river-city-neighbors/projects.json' ),
+				);
 
-				if ( $key === $committees && ! $committees_loaded ) {
+				if ( in_array( $key, $optional, true ) && ! $optional_loaded ) {
 					return false;
 				}
 
@@ -494,9 +497,9 @@ final class Memml_Settings_Test extends TestCase {
 
 		self::assertSame( array( 'events', 'volunteers' ), array_keys( Memml_Settings::get_feed_statuses( $client, 'river-city-neighbors' ) ) );
 
-		$committees_loaded = true;
+		$optional_loaded = true;
 
-		self::assertSame( array( 'events', 'volunteers', 'committees' ), array_keys( Memml_Settings::get_feed_statuses( $client, 'river-city-neighbors' ) ) );
+		self::assertSame( array( 'events', 'volunteers', 'committees', 'projects' ), array_keys( Memml_Settings::get_feed_statuses( $client, 'river-city-neighbors' ) ) );
 	}
 
 	/**

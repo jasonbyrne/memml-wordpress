@@ -1,14 +1,14 @@
 === Memml Calendar ===
 Contributors: memml
-Tags: events, calendar, volunteers, nonprofit, memml
+Tags: events, calendar, volunteers, nonprofit, fundraising
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.7.0
+Stable tag: 0.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Display your nonprofit's public Memml events and volunteer opportunities on WordPress.
+Display your nonprofit's public Memml events, volunteer opportunities, fundraising, and sponsors on WordPress.
 
 == Description ==
 
@@ -22,11 +22,22 @@ Choose the calendar that belongs on each page:
 * Use the Memml Events block or `[memml_events]` shortcode for general events.
 * Use the Memml Volunteers block or `[memml_volunteers]` shortcode for volunteer opportunities.
 * Use the Memml Committees block or `[memml_committees]` shortcode to display a board of directors or public committee roster.
+* Use the Memml Fundraising block or `[memml_fundraising]` shortcode to show one project's fundraising progress.
+* Use the Memml Sponsors block or `[memml_sponsors]` shortcode to show one project's sponsors.
 
 The Memml Committees block or `[memml_committees show_charter="no" show_vacant_seats="no"]`
 shortcode lists every public committee for your organization, each with its
 seats and the current holder's name, or Vacant when a seat is unfilled. The
 charter and vacant seats are shown by default.
+
+The Memml Fundraising and Memml Sponsors blocks each show one project, which you
+choose from a list in the block. For a shortcode, select Copy for WordPress in Memml,
+in the project's settings or on its Sponsors page. Fundraising shows the amount raised
+and pledged, a bar when there is a goal, and the button and note you set up in Memml,
+while "Show this on our website" is on for the project. Sponsors shows every sponsor
+marked Paid, grouped by level, with a logo or name linked to its website, and a Become
+a sponsor button while sign-up is open. When there is nothing to show, visitors see
+nothing and signed-in editors see a note saying why.
 
 Settings > Memml Calendar is arranged in Connection, Calendar display, Content
 and actions, Empty calendars, Appearance, and Status sections. Calendar display controls the
@@ -157,12 +168,12 @@ revalidates them using ETags, and can show the last known-good response during a
 temporary service or network error. After a failed request it waits a short
 backoff period before contacting Memml again, so an outage cannot slow down every
 page view. The Status section of Settings > Memml Calendar shows a card for Events
-and Volunteer opportunities (and Committees once a page has shown them) with the
+and Volunteer opportunities (and Committees and Projects once a page has shown them) with the
 organization, timezone, item count, when the feed was last updated from Memml, and
 the latest problem, in plain language: Up to date, Due for a check, Showing an older
 copy, Not available, or Not loaded yet. Each card has a Refresh button, and Refresh
 all checks every feed, to publish a Memml change immediately. If Memml cannot be
-reached, the last copy that loaded is kept.
+reached, the last copy that loaded is kept, and shown for at most seven days.
 
 Pages that show a Memml calendar work with LiteSpeed Cache automatically: they are
 kept in the page cache no longer than the feed data they show stays fresh, and
@@ -255,6 +266,13 @@ Settings > Memml Calendar and select Refresh all under Status. Memml's own serve
 can keep a feed for up to five minutes, so if you refresh right after an edit and
 the change is still missing, refresh again a few minutes later.
 
+= Why is my fundraising or sponsors block empty? =
+
+Sign in to WordPress and open the page: a note only editors can see says why.
+Fundraising needs "Show this on our website" turned on in the project's Memml
+settings. Sponsors appear once they are marked Paid in Memml. After a change in
+Memml, allow up to fifteen minutes, or select Refresh all under Status.
+
 = My site uses a page cache plugin. Will calendars go out of date? =
 
 LiteSpeed Cache is supported automatically: pages with Memml calendars expire from
@@ -293,6 +311,20 @@ Yes. The URL updates as visitors use enabled calendar, layout, list-filter, or
 month controls. Copying the current URL preserves those selections for the recipient.
 
 == Changelog ==
+
+= 0.8.0 =
+
+* Added the Memml Fundraising block and `[memml_fundraising]` shortcode, which show
+  what one project has raised and been pledged toward its goal, with a Donate or Make
+  a pledge button. Turn on "Show this on our website" in the project's Memml settings
+  first.
+* Added the Memml Sponsors block and `[memml_sponsors]` shortcode, which show one
+  project's paid sponsors by level, with logos or names linked to their websites and a
+  Become a sponsor button while sign-up is open.
+* When either block has nothing to show, visitors see nothing and signed-in editors
+  see a note saying why.
+* If Memml cannot be reached, the last saved copy of any feed is now shown for at most
+  seven days. Before, a long outage could keep an old copy on the page indefinitely.
 
 = 0.7.0 =
 

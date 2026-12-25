@@ -11,16 +11,21 @@ defined( 'ABSPATH' ) || exit;
 
 $events_fixture     = file_get_contents( __DIR__ . '/fixtures/events.json' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local test fixture.
 $volunteers_fixture = file_get_contents( __DIR__ . '/fixtures/volunteer-opportunities.json' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local test fixture.
+$projects_fixture   = file_get_contents( __DIR__ . '/fixtures/projects.json' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local test fixture.
 $previous_options   = get_option( Memml_Settings::OPTION_NAME, false );
 $had_options        = false !== $previous_options;
 $previous_query     = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Preserve test process state.
 
-$mock_request = static function ( $response, $args, $url ) use ( $events_fixture, $volunteers_fixture ) {
+$mock_request = static function ( $response, $args, $url ) use ( $events_fixture, $volunteers_fixture, $projects_fixture ) {
 	unset( $response, $args );
 
 	$body = false !== strpos( $url, 'volunteer-opportunities.json' )
 		? $volunteers_fixture
 		: $events_fixture;
+
+	if ( false !== strpos( $url, 'projects.json' ) ) {
+		$body = $projects_fixture;
+	}
 
 	return array(
 		'headers'  => array( 'etag' => '"wp-env-smoke"' ),
@@ -54,7 +59,7 @@ try {
 	$block_registry = WP_Block_Type_Registry::get_instance();
 	$block_names    = array( 'memml/calendar', 'memml/events', 'memml/volunteers' );
 
-	foreach ( $block_names as $block_name ) {
+	foreach ( array_merge( $block_names, array( 'memml/committees', 'memml/fundraising', 'memml/sponsors' ) ) as $block_name ) {
 		if ( ! $block_registry->is_registered( $block_name ) ) {
 			throw new RuntimeException( 'Block was not registered: ' . $block_name );
 		}
@@ -729,6 +734,54 @@ try {
 		wp_delete_user( $editor_id );
 	}
 
+	$fundraising_html = do_shortcode( '[memml_fundraising project="5f2c1a70-0b1e-4c3d-9a55-1f0c6b7d8e01"]' );
+	$sponsors_html    = do_blocks( '<!-- wp:memml/sponsors {"project":"7d3e9b12-4c5f-4a6b-8c7d-2e1f0a9b8c02"} /-->' );
+
+	foreach ( array( '$49,400 of $60,000 raised or pledged', 'Make a pledge', 'As of ' ) as $expected ) {
+		if ( false === strpos( $fundraising_html, $expected ) ) {
+			throw new RuntimeException( 'The fundraising shortcode is missing: ' . $expected );
+		}
+	}
+
+	foreach ( array( 'alt="Acme Hardware"', 'Riverside Dental', 'Become a sponsor' ) as $expected ) {
+		if ( false === strpos( $sponsors_html, $expected ) ) {
+			throw new RuntimeException( 'The sponsors block is missing: ' . $expected );
+		}
+	}
+
+	if ( '' !== do_shortcode( '[memml_sponsors project="00000000-0000-4000-8000-000000000000"]' ) ) {
+		throw new RuntimeException( 'A project Memml does not list showed something outside a page view.' );
+	}
+
+	foreach ( array( 'memml/fundraising', 'memml/sponsors' ) as $block_name ) {
+		$request = new WP_REST_Request( 'GET', '/wp/v2/block-renderer/' . $block_name );
+		$request->set_param( 'context', 'edit' );
+		$request->set_param( 'attributes', array( 'project' => '5f2c1a70-0b1e-4c3d-9a55-1f0c6b7d8e01' ) );
+		$response = rest_do_request( $request );
+
+		if ( $response->is_error() ) {
+			throw new RuntimeException( 'The block renderer failed for ' . $block_name . ': ' . $response->as_error()->get_error_message() );
+		}
+
+		if ( 'memml/fundraising' === $block_name && false === strpos( $response->get_data()['rendered'], 'Lewis House' ) ) {
+			throw new RuntimeException( 'The editor preview is missing the project.' );
+		}
+	}
+
+	$project_choices = rest_do_request( new WP_REST_Request( 'GET', '/memml/v1/projects' ) );
+
+	if ( 200 !== $project_choices->get_status() || 3 !== count( $project_choices->get_data() ) ) {
+		throw new RuntimeException( 'The block editor could not list the projects.' );
+	}
+
+	wp_set_current_user( 0 );
+	$anonymous_choices = rest_do_request( new WP_REST_Request( 'GET', '/memml/v1/projects' ) );
+	wp_set_current_user( 1 );
+
+	if ( 401 !== $anonymous_choices->get_status() ) {
+		throw new RuntimeException( 'The project list was offered to a signed-out visitor.' );
+	}
+
 	ob_start();
 	( new Memml_Settings() )->render_setup_notice();
 	$configured_notice = ob_get_clean();
@@ -748,7 +801,7 @@ try {
 		throw new RuntimeException( 'An invalid organization key discarded the saved key.' );
 	}
 
-	WP_CLI::success( 'Memml Calendar activation, connection, display-default inheritance, visitor-control visibility, explicit overrides, URL state, filtering, sorting, link controls, timezone, month view, page-cache, empty calendar, settings screen, delegated management, and key-retention smoke test passed.' );
+	WP_CLI::success( 'Memml Calendar activation, connection, display-default inheritance, visitor-control visibility, explicit overrides, URL state, filtering, sorting, link controls, timezone, month view, page-cache, empty calendar, settings screen, delegated management, project fundraising, project sponsors, and key-retention smoke test passed.' );
 } finally {
 	remove_filter( 'pre_http_request', $mock_request, 10 );
 	remove_filter( 'memml_calendar_today', $today_filter, 10 );

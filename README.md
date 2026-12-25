@@ -1,6 +1,6 @@
 # Memml Calendar
 
-Memml Calendar is a WordPress plugin that displays a nonprofit's public events and volunteer opportunities from [Memml](https://memml.com). It uses Memml's unauthenticated public feeds, stores no credentials, and renders dates in the organization's configured timezone.
+Memml Calendar is a WordPress plugin that displays a nonprofit's public events, volunteer opportunities, project fundraising, and sponsors from [Memml](https://memml.com). It uses Memml's unauthenticated public feeds, stores no credentials, and renders dates in the organization's configured timezone.
 
 ## Requirements
 
@@ -43,7 +43,8 @@ intentional exception.
   organization, its timezone, each available feed with its item count, a
   **Preview your calendar** button, and copy buttons for `[memml_calendar]`,
   `[memml_events]`, `[memml_volunteers]`, and `[memml_committees]` once the
-  committees feed has loaded. If Memml has not been checked since the key
+  committees feed has loaded. The fundraising and sponsors codes name a project,
+  so they are copied from that project in Memml instead. If Memml has not been checked since the key
   changed, opening the page loads Events and Volunteer opportunities once; if
   that fails, the panel says so instead. See
   [Calendar managers](#calendar-managers).
@@ -182,10 +183,12 @@ the site message and link for that feed. Shortcodes accept `empty_state`
 Successful Memml responses are cached for about ten minutes and revalidated with
 ETags. After a failed request the plugin waits a short backoff period before
 trying again, serving the last known-good response in the meantime, so an
-unreachable Memml service cannot slow down every page view.
+unreachable Memml service cannot slow down every page view. A saved copy is
+shown for at most seven days after Memml last answered.
 
 **Settings → Memml Calendar → Status** shows a card for Events and one for
-Volunteer opportunities (and one for Committees once a page has shown them).
+Volunteer opportunities (and one for Committees and one for Projects once a page
+has shown them).
 Each card gives the organization, timezone, item count, when the feed was last
 updated from Memml, the feed address, and the latest problem, if any, with one
 of these states:
@@ -195,7 +198,8 @@ of these states:
 - **Showing an older copy** — the latest check failed, so visitors see the last
   copy that loaded while the plugin tries again shortly.
 - **Not available** — the latest check failed and there is no copy to show, so
-  calendars show a message instead of items.
+  calendars show a message instead of items. Fundraising and sponsors are
+  hidden instead.
 - **Not loaded yet** — no page has shown the feed since it was last loaded.
 
 The status is read from the saved copy, so opening the settings page never
@@ -231,7 +235,7 @@ lifetime, or connect the cache through these hooks:
 
 - `memml_page_cache_ttl` filter: adjusts the requested lifetime in seconds for
   each rendered feed. It receives the lifetime, the feed (`events`,
-  `volunteers`, or `committees`), and the feed result. Return `0` to leave page
+  `volunteers`, `committees`, or `projects`), and the feed result. Return `0` to leave page
   caches alone.
 - `memml_page_cache_limit` action: fires with the maximum page lifetime in
   seconds when a page shows Memml content, and again if a later feed on the
@@ -273,10 +277,10 @@ small set of site-wide presets:
 
 The defaults keep the original appearance and add nothing to the markup.
 Other choices add classes such as `memml-calendar--palette-neutral` to the
-calendar container and set the custom properties above with `:where()`, so a
+block's container and set the custom properties above with `:where()`, so a
 theme's own overrides still win. The accent color is added as an inline rule
-after the plugin stylesheet. Presets apply to every Memml calendar and
-committee roster; there are no per-block appearance overrides.
+after the plugin stylesheet. Presets apply to every Memml block; there are no
+per-block appearance overrides.
 
 ## Shortcodes
 
@@ -403,6 +407,32 @@ Every enabled control is a real link. The calendar therefore keeps working with
 JavaScript disabled, and visitors can middle-click or right-click a view to open
 it in a new tab. When JavaScript is available the same click is handled in place,
 without a page load.
+
+## Fundraising and sponsors
+
+Two blocks show one Memml project each. The project is their only setting.
+
+- **Memml Fundraising** or `[memml_fundraising project="…"]` shows the project's
+  name, the amount raised and pledged, a bar when there is a goal, the date, a
+  button, and a note. It works while **Show this on our website** is on in the
+  project's Memml settings, which also preview it.
+- **Memml Sponsors** or `[memml_sponsors project="…"]` shows every sponsor marked
+  Paid, under a heading for each sponsorship level: the logo when Memml has one,
+  otherwise the name, linked to the sponsor's website. A **Become a sponsor**
+  button appears while the project's sponsor sign-up page is open. To leave a
+  sponsor off, choose **Don't list publicly** on that sponsor in Memml.
+
+In the block editor, choose the project from the list. For a shortcode, use
+**Copy for WordPress** in Memml, in the project's settings or on its Sponsors page.
+
+Memml supplies every amount, label, and link; the plugin only adds raised and
+pledged together for the headline. The amounts are always written out, so the bar
+is not the only signal. Sponsor links carry `rel="sponsored"`, as search engines
+ask for paid links.
+
+When there is nothing to show, or Memml cannot be reached and no copy is saved,
+visitors see nothing. Signed-in users who can edit posts see a note in its place,
+on the page and in the editor, saying why.
 
 ## Block previews
 

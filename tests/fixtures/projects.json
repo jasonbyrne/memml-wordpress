@@ -1,0 +1,80 @@
+{
+  "version": "v1",
+  "organization": {
+    "name": "River City Neighbors",
+    "organizationKey": "river-city-neighbors",
+    "logoUrl": null,
+    "websiteUrl": "https://rivercityneighbors.example"
+  },
+  "links": {
+    "json": "https://memml.com/api/public/v1/river-city-neighbors/projects.json"
+  },
+  "projects": [
+    {
+      "id": "7d3e9b12-4c5f-4a6b-8c7d-2e1f0a9b8c02",
+      "name": "Fall Festival",
+      "fundraising": null,
+      "sponsorSignupUrl": "https://memml.com/river-city-neighbors/sponsor/fall",
+      "sponsors": [
+        {
+          "name": "Acme Hardware",
+          "level": "Gold",
+          "logoUrl": "https://memml.com/api/public/v1/river-city-neighbors/sponsors/1/logo?v=abc",
+          "websiteUrl": "https://acme.example"
+        },
+        {
+          "name": "Riverside Dental",
+          "level": "Gold",
+          "logoUrl": null,
+          "websiteUrl": "https://riverside.example"
+        },
+        {
+          "name": "Corner Bakery",
+          "level": "Silver",
+          "logoUrl": null,
+          "websiteUrl": null
+        },
+        {
+          "name": "A Friend of the Festival",
+          "level": null,
+          "logoUrl": null,
+          "websiteUrl": null
+        }
+      ]
+    },
+    {
+      "id": "5f2c1a70-0b1e-4c3d-9a55-1f0c6b7d8e01",
+      "name": "Lewis House",
+      "fundraising": {
+        "goalAmount": 60000,
+        "raisedAmount": 18400,
+        "pledgedAmount": 31000,
+        "currency": "USD",
+        "asOf": "2027-01-15",
+        "action": {
+          "kind": "pledge",
+          "label": "Make a pledge",
+          "url": "https://memml.com/river-city-neighbors/pledge/5f2c1a70-0b1e-4c3d-9a55-1f0c6b7d8e01"
+        },
+        "note": "We'll only ask for your gift once we reach $60,000."
+      },
+      "sponsorSignupUrl": null,
+      "sponsors": []
+    },
+    {
+      "id": "9a8b7c6d-5e4f-4d3c-8b2a-1c0d9e8f7a03",
+      "name": "Porch Repair",
+      "fundraising": {
+        "goalAmount": null,
+        "raisedAmount": 1250.5,
+        "pledgedAmount": null,
+        "currency": "USD",
+        "asOf": null,
+        "action": null,
+        "note": null
+      },
+      "sponsorSignupUrl": null,
+      "sponsors": []
+    }
+  ]
+}

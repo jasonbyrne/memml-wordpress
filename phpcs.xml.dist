@@ -18,6 +18,7 @@
 		<exclude-pattern>includes/class-markdown.php</exclude-pattern>
 		<exclude-pattern>includes/class-page-cache.php</exclude-pattern>
 		<exclude-pattern>includes/class-plugin.php</exclude-pattern>
+		<exclude-pattern>includes/class-project-renderer.php</exclude-pattern>
 		<exclude-pattern>includes/class-renderer.php</exclude-pattern>
 		<exclude-pattern>includes/class-settings.php</exclude-pattern>
 	</rule>

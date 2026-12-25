@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Memml Calendar
  * Plugin URI:        https://memml.com/
- * Description:       Display your nonprofit's Memml events and volunteer opportunities in WordPress.
- * Version:           0.7.0
+ * Description:       Display your nonprofit's Memml events, volunteer opportunities, fundraising, and sponsors in WordPress.
+ * Version:           0.8.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Memml
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MEMML_VERSION', '0.7.0' );
+define( 'MEMML_VERSION', '0.8.0' );
 define( 'MEMML_PLUGIN_FILE', __FILE__ );
 define( 'MEMML_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MEMML_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -28,6 +28,7 @@ require_once MEMML_PLUGIN_DIR . 'includes/class-page-cache.php';
 require_once MEMML_PLUGIN_DIR . 'includes/class-markdown.php';
 require_once MEMML_PLUGIN_DIR . 'includes/class-settings.php';
 require_once MEMML_PLUGIN_DIR . 'includes/class-renderer.php';
+require_once MEMML_PLUGIN_DIR . 'includes/class-project-renderer.php';
 require_once MEMML_PLUGIN_DIR . 'includes/class-plugin.php';
 
 /**

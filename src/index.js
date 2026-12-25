@@ -10,6 +10,8 @@ import {
 	Spinner,
 	TextControl,
 } from '@wordpress/components';
+import apiFetch from '@wordpress/api-fetch';
+import { useEffect, useState } from '@wordpress/element';
 import ServerSideRender from '@wordpress/server-side-render';
 import { __ } from '@wordpress/i18n';
 
@@ -17,6 +19,8 @@ import calendarMetadata from '../blocks/calendar/block.json';
 import eventsMetadata from '../blocks/events/block.json';
 import volunteersMetadata from '../blocks/volunteers/block.json';
 import committeesMetadata from '../blocks/committees/block.json';
+import fundraisingMetadata from '../blocks/fundraising/block.json';
+import sponsorsMetadata from '../blocks/sponsors/block.json';
 
 const editorConfig = window.memmlEditor || {};
 
@@ -690,5 +694,151 @@ const CommitteesEdit = ( { attributes, setAttributes } ) => (
 
 registerBlockType( committeesMetadata.name, {
 	edit: CommitteesEdit,
+	save: () => null,
+} );
+
+/**
+ * Loads the projects Memml shares with the website.
+ *
+ * @return {Object} Projects, or null while loading, and the load error.
+ */
+const useProjects = () => {
+	const [ state, setState ] = useState( { projects: null, error: '' } );
+
+	useEffect( () => {
+		let isCurrent = true;
+		const update = ( next ) => isCurrent && setState( next );
+
+		if ( editorConfig.isConfigured ) {
+			apiFetch( { path: '/memml/v1/projects' } ).then(
+				( projects ) => update( { projects, error: '' } ),
+				( error ) =>
+					update( {
+						projects: [],
+						error:
+							error?.message ||
+							__( 'Memml could not be reached.', 'memml' ),
+					} )
+			);
+		}
+
+		return () => {
+			isCurrent = false;
+		};
+	}, [] );
+
+	return state;
+};
+
+/**
+ * Chooses which project the block shows. It is the block's only setting.
+ *
+ * @param {Object}   props          Component props.
+ * @param {string}   props.value    Selected project id.
+ * @param {Function} props.onChange Selection setter.
+ * @param {?Array}   props.projects Projects this block can show, or null while loading.
+ * @param {string}   props.error    Why the projects could not be loaded.
+ * @param {string}   props.help     Where a missing project is turned on in Memml.
+ * @return {Element} Project control.
+ */
+const ProjectControl = ( { value, onChange, projects, error, help } ) => {
+	const options = ( projects || [] ).map( ( project ) => ( {
+		label: project.name,
+		value: project.id,
+	} ) );
+
+	if ( value && ! options.some( ( option ) => option.value === value ) ) {
+		options.unshift( {
+			label: projects
+				? __( 'Current project (not shared right now)', 'memml' )
+				: __( 'Current project', 'memml' ),
+			value,
+		} );
+	}
+
+	options.unshift( {
+		label: projects
+			? __( 'Choose a project', 'memml' )
+			: __( 'Loading projects…', 'memml' ),
+		value: '',
+	} );
+
+	return (
+		<SelectControl
+			label={ __( 'Project', 'memml' ) }
+			help={ error || help }
+			value={ value }
+			options={ options }
+			onChange={ onChange }
+		/>
+	);
+};
+
+const createProjectEdit = ( metadata, content, icon, label, help ) =>
+	function ProjectEdit( { attributes, setAttributes } ) {
+		const { projects, error } = useProjects();
+		const control = (
+			<ProjectControl
+				value={ attributes.project }
+				onChange={ ( project ) => setAttributes( { project } ) }
+				projects={
+					projects &&
+					projects.filter( ( project ) => project[ content ] )
+				}
+				error={ error }
+				help={ help }
+			/>
+		);
+
+		return (
+			<>
+				<InspectorControls>
+					<PanelBody title={ __( 'Project', 'memml' ) }>
+						{ control }
+					</PanelBody>
+				</InspectorControls>
+				<div { ...useBlockProps() }>
+					{ editorConfig.isConfigured && ! attributes.project ? (
+						<Placeholder icon={ icon } label={ label }>
+							{ control }
+						</Placeholder>
+					) : (
+						<CalendarPreview
+							name={ metadata.name }
+							attributes={ attributes }
+							icon={ icon }
+							label={ label }
+						/>
+					) }
+				</div>
+			</>
+		);
+	};
+
+registerBlockType( fundraisingMetadata.name, {
+	edit: createProjectEdit(
+		fundraisingMetadata,
+		'fundraising',
+		'chart-bar',
+		__( 'Memml Fundraising', 'memml' ),
+		__(
+			'A project is listed once “Show this on our website” is on in its Memml settings. Changes in Memml take up to fifteen minutes.',
+			'memml'
+		)
+	),
+	save: () => null,
+} );
+
+registerBlockType( sponsorsMetadata.name, {
+	edit: createProjectEdit(
+		sponsorsMetadata,
+		'sponsors',
+		'awards',
+		__( 'Memml Sponsors', 'memml' ),
+		__(
+			'A project is listed once it has a sponsor marked Paid in Memml. Changes in Memml take up to fifteen minutes.',
+			'memml'
+		)
+	),
 	save: () => null,
 } );

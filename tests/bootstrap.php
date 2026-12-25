@@ -25,3 +25,4 @@ require_once dirname( __DIR__ ) . '/includes/class-page-cache.php';
 require_once dirname( __DIR__ ) . '/includes/class-markdown.php';
 require_once dirname( __DIR__ ) . '/includes/class-settings.php';
 require_once dirname( __DIR__ ) . '/includes/class-renderer.php';
+require_once dirname( __DIR__ ) . '/includes/class-project-renderer.php';

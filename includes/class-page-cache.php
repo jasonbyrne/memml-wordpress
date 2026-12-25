@@ -64,7 +64,7 @@ final class Memml_Page_Cache {
 		 * Filters how long a page cache may keep a page that shows a Memml feed.
 		 *
 		 * @param int            $ttl    Lifetime in seconds. Return 0 to leave the page cache alone.
-		 * @param string         $feed   Feed identifier: events, volunteers, or committees.
+		 * @param string         $feed   Feed identifier: events, volunteers, committees, or projects.
 		 * @param array|WP_Error $result Feed client result.
 		 */
 		$ttl = (int) apply_filters( 'memml_page_cache_ttl', self::get_feed_ttl( $result ), $feed, $result );

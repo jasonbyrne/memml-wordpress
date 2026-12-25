@@ -65,6 +65,13 @@ final class Memml_Feed_Client {
 	private const COMMITTEES_FEED = 'committees.json';
 
 	/**
+	 * Feed filename for project fundraising and sponsors.
+	 *
+	 * @var string
+	 */
+	private const PROJECTS_FEED = 'projects.json';
+
+	/**
 	 * Feed identifiers mapped to their filenames.
 	 *
 	 * @var array
@@ -73,6 +80,7 @@ final class Memml_Feed_Client {
 		'events'     => self::EVENTS_FEED,
 		'volunteers' => self::VOLUNTEERS_FEED,
 		'committees' => self::COMMITTEES_FEED,
+		'projects'   => self::PROJECTS_FEED,
 	);
 
 	/**
@@ -84,6 +92,7 @@ final class Memml_Feed_Client {
 		'events'     => array( 'events' ),
 		'volunteers' => array( 'volunteerOpportunities', 'opportunities' ),
 		'committees' => array( 'committees' ),
+		'projects'   => array( 'projects' ),
 	);
 
 	/**
@@ -145,6 +154,17 @@ final class Memml_Feed_Client {
 	}
 
 	/**
+	 * Gets the public projects feed: fundraising progress and sponsors.
+	 *
+	 * @param string $organization_key Memml organization key.
+	 * @param bool   $force_revalidate  Whether to bypass a still-fresh response.
+	 * @return array|WP_Error Normalized response or an error.
+	 */
+	public function get_projects( $organization_key, $force_revalidate = false ) {
+		return $this->get_feed( $organization_key, self::PROJECTS_FEED, $force_revalidate );
+	}
+
+	/**
 	 * Gets the public feed URLs for an organization.
 	 *
 	 * @param string $organization_key Memml organization key.
@@ -164,7 +184,7 @@ final class Memml_Feed_Client {
 	 * Checks Memml for a feed right away, keeping the saved copy if that fails.
 	 *
 	 * @param string $organization_key Memml organization key.
-	 * @param string $feed             Feed identifier: events, volunteers, or committees.
+	 * @param string $feed             Feed identifier: events, volunteers, committees, or projects.
 	 * @return array|WP_Error Normalized response or an error.
 	 */
 	public function refresh_feed( $organization_key, $feed ) {
@@ -186,7 +206,7 @@ final class Memml_Feed_Client {
 	 * - error: the last check failed and visitors see an error message.
 	 *
 	 * @param string $organization_key Memml organization key.
-	 * @param string $feed             Feed identifier: events, volunteers, or committees.
+	 * @param string $feed             Feed identifier: events, volunteers, committees, or projects.
 	 * @param int    $now              Current timestamp, for tests.
 	 * @return array
 	 */
@@ -209,7 +229,7 @@ final class Memml_Feed_Client {
 		}
 
 		$url    = $this->build_feed_url( trim( (string) $organization_key ), self::FEEDS[ $feed ] );
-		$record = get_transient( 'memml_feed_' . md5( $url ) );
+		$record = $this->discard_expired_copy( get_transient( 'memml_feed_' . md5( $url ) ), self::FEEDS[ $feed ], $now );
 
 		if ( ! is_array( $record ) ) {
 			return $status;
@@ -282,8 +302,8 @@ final class Memml_Feed_Client {
 
 		$url       = $this->build_feed_url( $organization_key, $feed_filename );
 		$cache_key = 'memml_feed_' . md5( $url );
-		$cached    = get_transient( $cache_key );
 		$now       = time();
+		$cached    = $this->discard_expired_copy( get_transient( $cache_key ), $feed_filename, $now );
 
 		if ( ! $force_revalidate && is_array( $cached ) ) {
 			if ( isset( $cached['expires_at'], $cached['data'] ) && (int) $cached['expires_at'] > $now ) {
@@ -504,13 +524,45 @@ final class Memml_Feed_Client {
 	 * @return void
 	 */
 	private function store_cache( $cache_key, $record, $feed_filename ) {
-		$stale_ttl = (int) apply_filters(
-			'memml_feed_stale_ttl',
-			self::DEFAULT_STALE_TTL,
-			$feed_filename
-		);
+		set_transient( $cache_key, $record, $this->get_stale_ttl( $feed_filename ) );
+	}
 
-		set_transient( $cache_key, $record, max( $this->get_cache_ttl( $feed_filename ), $stale_ttl ) );
+	/**
+	 * Drops a saved copy that is older than the stale lifetime.
+	 *
+	 * A failed check saves the record again, which renews the transient. The
+	 * age is therefore measured from when Memml last answered, so an outage
+	 * cannot keep an old copy, such as a fundraising total, on a page forever.
+	 *
+	 * @param mixed  $record        Cached record.
+	 * @param string $feed_filename Feed filename.
+	 * @param int    $now           Current timestamp.
+	 * @return mixed The record, without its data when the copy is too old.
+	 */
+	private function discard_expired_copy( $record, $feed_filename, $now ) {
+		if (
+			is_array( $record ) &&
+			! empty( $record['fetched_at'] ) &&
+			(int) $record['fetched_at'] + $this->get_stale_ttl( $feed_filename ) <= $now
+		) {
+			unset( $record['data'], $record['etag'], $record['fetched_at'] );
+			$record['expires_at'] = 0;
+		}
+
+		return $record;
+	}
+
+	/**
+	 * Gets the filterable lifetime of the last known-good response.
+	 *
+	 * @param string $feed_filename Feed filename.
+	 * @return int
+	 */
+	private function get_stale_ttl( $feed_filename ) {
+		return max(
+			$this->get_cache_ttl( $feed_filename ),
+			(int) apply_filters( 'memml_feed_stale_ttl', self::DEFAULT_STALE_TTL, $feed_filename )
+		);
 	}
 
 	/**
