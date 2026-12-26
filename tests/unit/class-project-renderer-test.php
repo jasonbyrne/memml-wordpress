@@ -66,6 +66,7 @@ final class Memml_Project_Renderer_Test extends TestCase {
 		Functions\when( 'esc_attr' )->alias( $escape );
 		Functions\when( 'esc_url' )->alias( $escape );
 		Functions\when( 'esc_html__' )->alias( $escape );
+		Functions\when( 'esc_attr__' )->alias( $escape );
 		Functions\when( 'untrailingslashit' )->alias(
 			static function ( $value ) {
 				return rtrim( $value, '/' );
@@ -298,11 +299,11 @@ final class Memml_Project_Renderer_Test extends TestCase {
 	public function test_nothing_to_show_is_explained_to_editors_only() {
 		$unlisted = '00000000-0000-4000-8000-000000000000';
 		$cases    = array(
-			'isn’t sharing this project’s fundraising' => array( 'render_fundraising', self::FALL_FESTIVAL ),
-			'turn on “Show this on our website”'       => array( 'render_fundraising', $unlisted ),
-			'lists no sponsors for this project'       => array( 'render_sponsors', self::LEWIS_HOUSE ),
-			'marked Paid in Memml'                     => array( 'render_sponsors', $unlisted ),
-			'No project is chosen'                     => array( 'render_sponsors', '' ),
+			'isn’t sharing this project’s fundraising'     => array( 'render_fundraising', self::FALL_FESTIVAL ),
+			'turn on “Show this on our website”'           => array( 'render_fundraising', $unlisted ),
+			'lists no sponsors or donors for this project' => array( 'render_sponsors', self::LEWIS_HOUSE ),
+			'marked Paid in Memml'                         => array( 'render_sponsors', $unlisted ),
+			'No project is chosen'                         => array( 'render_sponsors', '' ),
 		);
 
 		foreach ( $cases as $reason => $case ) {
@@ -318,6 +319,59 @@ final class Memml_Project_Renderer_Test extends TestCase {
 			self::assertStringContainsString( $reason, $note );
 			self::assertStringContainsString( 'Only editors see this note.', $note );
 		}
+	}
+
+	/**
+	 * Donors follow the sponsors, grouped by the feed's own headings.
+	 *
+	 * @return void
+	 */
+	public function test_donors_follow_the_sponsors() {
+		$gold = 'Gold: $1,000 and up';
+
+		$this->feed['projects'][0]['donors'] = array(
+			array(
+				'name'  => 'Zed & Bea <b>Young</b>',
+				'level' => $gold,
+			),
+			array(
+				'name'  => 'Anonymous',
+				'level' => $gold,
+			),
+			array(
+				'name'  => 'Ned Neighbor',
+				'level' => null,
+			),
+			array( 'name' => ' ' ),
+			'not a donor',
+		);
+
+		$markup = $this->sponsors();
+
+		self::assertSame( 1, substr_count( $markup, '>' . $gold . '</h3>' ) );
+		self::assertStringContainsString( '<li>Zed &amp; Bea &lt;b&gt;Young&lt;/b&gt;</li><li>Anonymous</li></ul>', $markup );
+		self::assertStringContainsString( '<ul class="memml-calendar__donor-list" aria-label="Donors"><li>Ned Neighbor</li></ul>', $markup );
+		self::assertGreaterThan( strrpos( $markup, 'memml-calendar__sponsor-list' ), strpos( $markup, $gold ) );
+	}
+
+	/**
+	 * A project with donors alone is offered in the editor and shown.
+	 *
+	 * @return void
+	 */
+	public function test_donors_without_sponsors() {
+		$this->feed['projects'][0]['donors'] = array(
+			array(
+				'name'  => 'Ned Neighbor',
+				'level' => null,
+			),
+		);
+
+		$markup = $this->sponsors( array() );
+
+		self::assertStringContainsString( '<li>Ned Neighbor</li>', $markup );
+		self::assertStringNotContainsString( '<h3', $markup );
+		self::assertTrue( $this->renderer()->get_project_choices()[0]['sponsors'] );
 	}
 
 	/**

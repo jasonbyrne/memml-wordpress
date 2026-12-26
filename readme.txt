@@ -23,7 +23,7 @@ Choose the calendar that belongs on each page:
 * Use the Memml Volunteers block or `[memml_volunteers]` shortcode for volunteer opportunities.
 * Use the Memml Committees block or `[memml_committees]` shortcode to display a board of directors or public committee roster.
 * Use the Memml Fundraising block or `[memml_fundraising]` shortcode to show one project's fundraising progress.
-* Use the Memml Sponsors block or `[memml_sponsors]` shortcode to show one project's sponsors.
+* Use the Memml Sponsors block or `[memml_sponsors]` shortcode to show one project's sponsors and donors.
 
 The Memml Committees block or `[memml_committees show_charter="no" show_vacant_seats="no"]`
 shortcode lists every public committee for your organization, each with its
@@ -36,7 +36,8 @@ in the project's settings or on its Sponsors page. Fundraising shows the amount 
 and pledged, a bar when there is a goal, and the button and note you set up in Memml,
 while "Show this on our website" is on for the project. Sponsors shows every sponsor
 marked Paid, grouped by level, with a logo or name linked to its website, and a Become
-a sponsor button while sign-up is open. When there is nothing to show, visitors see
+a sponsor button while sign-up is open. Donors follow the sponsors, by name only, while
+"List our donors" is on for the project. When there is nothing to show, visitors see
 nothing and signed-in editors see a note saying why.
 
 Settings > Memml Calendar is arranged in Connection, Calendar display, Content
@@ -270,8 +271,9 @@ the change is still missing, refresh again a few minutes later.
 
 Sign in to WordPress and open the page: a note only editors can see says why.
 Fundraising needs "Show this on our website" turned on in the project's Memml
-settings. Sponsors appear once they are marked Paid in Memml. After a change in
-Memml, allow up to fifteen minutes, or select Refresh all under Status.
+settings. Sponsors appear once they are marked Paid in Memml, and donors while
+"List our donors" is on in the project's settings. After a change in Memml, allow up
+to fifteen minutes, or select Refresh all under Status.
 
 = My site uses a page cache plugin. Will calendars go out of date? =
 

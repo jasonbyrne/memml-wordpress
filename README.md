@@ -421,6 +421,9 @@ Two blocks show one Memml project each. The project is their only setting.
   otherwise the name, linked to the sponsor's website. A **Become a sponsor**
   button appears while the project's sponsor sign-up page is open. To leave a
   sponsor off, choose **Don't list publicly** on that sponsor in Memml.
+  Donors follow the sponsors while **List our donors** is on in the project's Memml
+  settings, in the order and under the giving levels chosen there. They are names
+  only, never amounts; to change or hide one, edit the list in Memml.
 
 In the block editor, choose the project from the list. For a shortcode, use
 **Copy for WordPress** in Memml, in the project's settings or on its Sponsors page.

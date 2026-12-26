@@ -70,7 +70,7 @@ final class Memml_Project_Renderer {
 	}
 
 	/**
-	 * Renders a project's sponsors.
+	 * Renders a project's sponsors, then its donors when Memml lists them.
 	 *
 	 * @param array|string $attributes Block or shortcode attributes.
 	 * @return string
@@ -83,11 +83,12 @@ final class Memml_Project_Renderer {
 		}
 
 		$markup = $this->render_sponsor_levels( $project ) .
+			$this->render_donors( $project ) .
 			$this->render_button( isset( $project['sponsorSignupUrl'] ) ? $project['sponsorSignupUrl'] : '', __( 'Become a sponsor', 'memml' ) );
 
 		if ( '' === $markup ) {
 			return $this->render_editor_note(
-				__( 'Memml lists no sponsors for this project. A sponsor appears once it is marked Paid in Memml, unless it is marked “Don’t list publicly”.', 'memml' )
+				__( 'Memml lists no sponsors or donors for this project. A sponsor appears once it is marked Paid in Memml, unless it is marked “Don’t list publicly”. Donors appear while “List our donors” is on in the project’s settings.', 'memml' )
 			);
 		}
 
@@ -136,7 +137,7 @@ final class Memml_Project_Renderer {
 				'id'          => (string) $project['id'],
 				'name'        => (string) $project['name'],
 				'fundraising' => ! empty( $project['fundraising'] ),
-				'sponsors'    => ! empty( $project['sponsors'] ) || ! empty( $project['sponsorSignupUrl'] ),
+				'sponsors'    => ! empty( $project['sponsors'] ) || ! empty( $project['donors'] ) || ! empty( $project['sponsorSignupUrl'] ),
 			);
 		}
 
@@ -417,6 +418,40 @@ final class Memml_Project_Renderer {
 				? sprintf( '<span class="%1$s">%2$s</span>', esc_attr( $class ), $content )
 				: sprintf( '<a class="%1$s" href="%2$s" rel="sponsored noopener">%3$s</a>', esc_attr( $class ), esc_url( $website_url ), $content )
 		) . '</li>';
+	}
+
+	/**
+	 * Renders donors' names in the feed's order, under the feed's own heading
+	 * for each giving level. Donors below every level have no heading.
+	 *
+	 * @param array $project Project feed record.
+	 * @return string
+	 */
+	private function render_donors( $project ) {
+		$donors = isset( $project['donors'] ) && is_array( $project['donors'] ) ? $project['donors'] : array();
+		$levels = array();
+
+		foreach ( $donors as $donor ) {
+			$name = is_array( $donor ) && isset( $donor['name'] ) && is_string( $donor['name'] ) ? trim( $donor['name'] ) : '';
+
+			if ( '' !== $name ) {
+				$level            = isset( $donor['level'] ) && is_string( $donor['level'] ) ? trim( $donor['level'] ) : '';
+				$levels[ $level ] = ( isset( $levels[ $level ] ) ? $levels[ $level ] : '' ) . '<li>' . esc_html( $name ) . '</li>';
+			}
+		}
+
+		$markup = '';
+
+		foreach ( $levels as $level => $names ) {
+			$markup .= sprintf(
+				'<section class="memml-calendar__donor-level">%1$s<ul class="memml-calendar__donor-list"%2$s>%3$s</ul></section>',
+				'' === (string) $level ? '' : '<h3 class="memml-calendar__title">' . esc_html( (string) $level ) . '</h3>',
+				'' === (string) $level ? ' aria-label="' . esc_attr__( 'Donors', 'memml' ) . '"' : '',
+				$names
+			);
+		}
+
+		return $markup;
 	}
 
 	/**

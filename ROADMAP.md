@@ -109,6 +109,7 @@ What the plugin needs to know:
 | RM-018 | 0.8 Getting involved | **DONE** | Add a Sponsors block that recognizes a project's paid sponsors with their logos. |
 | RM-019 | 0.8 Getting involved | **PLANNED** | Add a Join block that lists membership levels with join links. |
 | RM-022 | 0.8 Getting involved | **DONE** | Add a Fundraising block that shows a project's progress toward its goal. |
+| RM-023 | 0.8 Getting involved | **DONE** | List a project's donors after its sponsors in the Sponsors block. |
 
 ## 0.5 — Admin-first controls
 
@@ -635,7 +636,16 @@ only setting. This replaces the plan for a `sponsors.json` feed limited to
 sponsors with a "Logo on website" benefit: Memml now lists every Paid sponsor
 unless it is marked "Don't list publicly", and the block shows exactly that list.
 
-Memml's donor list, if it is built, joins this block.
+### RM-023 — Donors in the Sponsors block
+
+**Status:** DONE — completed 2026-12-26, not yet released
+
+**Depends on:** `donors` in Memml's `projects.json`.
+
+Donors follow the sponsors, as plain names in the feed's order, under the feed's
+own heading for each giving level. There is no setting here: Memml decides whether
+donors are listed, their order, and how each name reads. A feed without `donors`
+shows sponsors as before.
 
 ### RM-019 — Join block
 

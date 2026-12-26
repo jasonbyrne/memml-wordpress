@@ -1351,6 +1351,21 @@
 	text-decoration: underline;
 }
 
+/* Donors are names only, in columns that become one on a phone. */
+:where(.memml-calendar__donor-list) {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+	gap: 0.35rem 1.5rem;
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+:where(.memml-calendar__donor-list) > li {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
 /* A shared box keeps wide and tall logos looking the same size. */
 .memml-calendar .memml-calendar__sponsor-logo {
 	width: 100%;

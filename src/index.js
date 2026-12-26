@@ -836,7 +836,7 @@ registerBlockType( sponsorsMetadata.name, {
 		'awards',
 		__( 'Memml Sponsors', 'memml' ),
 		__(
-			'A project is listed once it has a sponsor marked Paid in Memml. Changes in Memml take up to fifteen minutes.',
+			'A project is listed once it has a sponsor marked Paid in Memml, or “List our donors” is on in its settings. Changes in Memml take up to fifteen minutes.',
 			'memml'
 		)
 	),
