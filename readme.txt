@@ -4,7 +4,7 @@ Tags: events, calendar, volunteers, nonprofit, fundraising
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.8.0
+Stable tag: 0.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -313,6 +313,13 @@ Yes. The URL updates as visitors use enabled calendar, layout, list-filter, or
 month controls. Copying the current URL preserves those selections for the recipient.
 
 == Changelog ==
+
+= 0.9.0 =
+
+* The Memml Sponsors block and `[memml_sponsors]` shortcode now show a project's donors
+  below its sponsors, by name only, in the order and under the giving levels chosen in
+  Memml. Turn on "List our donors" in the project's Memml settings first. Until then the
+  block looks the same as before.
 
 = 0.8.0 =
 

@@ -638,9 +638,9 @@ unless it is marked "Don't list publicly", and the block shows exactly that list
 
 ### RM-023 — Donors in the Sponsors block
 
-**Status:** DONE — completed 2026-12-26, not yet released
+**Status:** DONE — completed 2026-12-26
 
-**Depends on:** `donors` in Memml's `projects.json`.
+**Depends on:** `donors` in Memml's `projects.json`, live 2026-12-26.
 
 Donors follow the sponsors, as plain names in the feed's order, under the feed's
 own heading for each giving level. There is no setting here: Memml decides whether

@@ -12,9 +12,23 @@ defined( 'ABSPATH' ) || exit;
 $events_fixture     = file_get_contents( __DIR__ . '/fixtures/events.json' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local test fixture.
 $volunteers_fixture = file_get_contents( __DIR__ . '/fixtures/volunteer-opportunities.json' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local test fixture.
 $projects_fixture   = file_get_contents( __DIR__ . '/fixtures/projects.json' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local test fixture.
-$previous_options   = get_option( Memml_Settings::OPTION_NAME, false );
-$had_options        = false !== $previous_options;
-$previous_query     = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Preserve test process state.
+$projects_data      = json_decode( $projects_fixture, true );
+
+$projects_data['projects'][0]['donors'] = array(
+	array(
+		'name'  => 'Maria Alvarez',
+		'level' => 'Gold: $1,000 and up',
+	),
+	array(
+		'name'  => 'Anonymous',
+		'level' => null,
+	),
+);
+
+$projects_fixture = wp_json_encode( $projects_data );
+$previous_options = get_option( Memml_Settings::OPTION_NAME, false );
+$had_options      = false !== $previous_options;
+$previous_query   = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Preserve test process state.
 
 $mock_request = static function ( $response, $args, $url ) use ( $events_fixture, $volunteers_fixture, $projects_fixture ) {
 	unset( $response, $args );
@@ -743,7 +757,7 @@ try {
 		}
 	}
 
-	foreach ( array( 'alt="Acme Hardware"', 'Riverside Dental', 'Become a sponsor' ) as $expected ) {
+	foreach ( array( 'alt="Acme Hardware"', 'Riverside Dental', 'Gold: $1,000 and up', '<li>Maria Alvarez</li>', 'Become a sponsor' ) as $expected ) {
 		if ( false === strpos( $sponsors_html, $expected ) ) {
 			throw new RuntimeException( 'The sponsors block is missing: ' . $expected );
 		}
