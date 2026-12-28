@@ -1,6 +1,6 @@
 {
   "name": "memml-wordpress",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "description": "Memml Calendar blocks for public events and volunteer opportunities.",
   "files": [

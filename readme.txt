@@ -4,7 +4,7 @@ Tags: events, calendar, volunteers, nonprofit, fundraising
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.9.0
+Stable tag: 0.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -314,6 +314,13 @@ Yes. The URL updates as visitors use enabled calendar, layout, list-filter, or
 month controls. Copying the current URL preserves those selections for the recipient.
 
 == Changelog ==
+
+= 0.10.0 =
+
+* The Memml Fundraising block and `[memml_fundraising]` shortcode now show both a Donate
+  and a pledge button when a project accepts both, each with its own note under it.
+  Choose what a project accepts in its Memml settings. Existing pages need no change.
+* A project that takes gifts only by check can show those instructions without a button.
 
 = 0.9.0 =
 
