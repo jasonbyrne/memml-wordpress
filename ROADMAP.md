@@ -110,6 +110,7 @@ What the plugin needs to know:
 | RM-019 | 0.8 Getting involved | **PLANNED** | Add a Join block that lists membership levels with join links. |
 | RM-022 | 0.8 Getting involved | **DONE** | Add a Fundraising block that shows a project's progress toward its goal. |
 | RM-023 | 0.8 Getting involved | **DONE** | List a project's donors after its sponsors in the Sponsors block. |
+| RM-024 | 0.8 Getting involved | **DONE** | Show a Donate and a pledge button together, each with its own note. |
 
 ## 0.5 — Admin-first controls
 
@@ -674,6 +675,18 @@ date, the button, and the note, worded as in Memml's own preview. The project is
 the only setting. When the feed has nothing for the project, visitors see
 nothing and signed-in editors see why, on the page as well as in the editor. The
 saved copy of every feed is now limited to seven days from Memml's last answer.
+
+### RM-024 — Both buttons in the Fundraising block
+
+**Status:** DONE — completed 2026-12-28
+
+**Depends on:** `actions` in Memml's `projects.json`, live 2026-12-27.
+
+A project can ask for donations, pledges, both, or neither. The block shows every
+entry in `actions`, in the feed's order, with each note directly under its own
+button. An entry with a note and no address, such as how to give by check, shows
+the note alone. An empty list shows neither. There is no setting here. A feed
+without `actions` still shows its single `action` and `note`.
 
 ## Deferred until demand is demonstrated
 

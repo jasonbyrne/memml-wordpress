@@ -213,7 +213,7 @@ final class Memml_Project_Renderer {
 	}
 
 	/**
-	 * Renders the name, amounts, bar, date, button, and note.
+	 * Renders the name, amounts, bar, date, and each button with its note.
 	 *
 	 * The wording matches the preview in the project's Memml settings.
 	 *
@@ -263,18 +263,53 @@ final class Memml_Project_Renderer {
 
 		$markup .= $this->render_as_of( isset( $fundraising['asOf'] ) ? $fundraising['asOf'] : '' );
 
+		foreach ( $this->get_actions( $fundraising ) as $action ) {
+			$markup .= $this->render_action( $action );
+		}
+
+		return $markup;
+	}
+
+	/**
+	 * Gets what the project asks visitors to do, in the order to show it.
+	 *
+	 * An empty "actions" list means nothing, as for a completed project. Only a
+	 * feed saved before Memml sent that list falls back to the one older action.
+	 *
+	 * @param array $fundraising Fundraising feed record.
+	 * @return array[] Actions, each with a url, a label, and a note.
+	 */
+	private function get_actions( $fundraising ) {
+		if ( isset( $fundraising['actions'] ) && is_array( $fundraising['actions'] ) ) {
+			return array_filter( $fundraising['actions'], 'is_array' );
+		}
+
 		$action = isset( $fundraising['action'] ) && is_array( $fundraising['action'] ) ? $fundraising['action'] : array();
 
-		$markup .= $this->render_button(
+		return array( array_merge( $action, array( 'note' => isset( $fundraising['note'] ) ? $fundraising['note'] : null ) ) );
+	}
+
+	/**
+	 * Renders one button with its own note under it.
+	 *
+	 * The two stay together because a note is true of its button only: a pledge's
+	 * promise not to ask yet would be wrong beside Donate. An action can have a
+	 * note and no address, such as how to give by check.
+	 *
+	 * @param array $action Action from the feed.
+	 * @return string Markup, or '' when there is nothing to show.
+	 */
+	private function render_action( $action ) {
+		$markup = $this->render_button(
 			isset( $action['url'] ) ? $action['url'] : '',
 			isset( $action['label'] ) ? $action['label'] : ''
 		);
 
-		if ( ! empty( $fundraising['note'] ) && is_string( $fundraising['note'] ) ) {
-			$markup .= '<p class="memml-calendar__fundraising-note">' . esc_html( $fundraising['note'] ) . '</p>';
+		if ( ! empty( $action['note'] ) && is_string( $action['note'] ) ) {
+			$markup .= '<p class="memml-calendar__fundraising-note">' . esc_html( $action['note'] ) . '</p>';
 		}
 
-		return $markup;
+		return '' === $markup ? '' : '<div class="memml-calendar__fundraising-action">' . $markup . '</div>';
 	}
 
 	/**

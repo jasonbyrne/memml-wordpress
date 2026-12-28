@@ -33,7 +33,8 @@ charter and vacant seats are shown by default.
 The Memml Fundraising and Memml Sponsors blocks each show one project, which you
 choose from a list in the block. For a shortcode, select Copy for WordPress in Memml,
 in the project's settings or on its Sponsors page. Fundraising shows the amount raised
-and pledged, a bar when there is a goal, and the button and note you set up in Memml,
+and pledged, a bar when there is a goal, and the Donate and pledge buttons you set up in
+Memml, each with its own note,
 while "Show this on our website" is on for the project. Sponsors shows every sponsor
 marked Paid, grouped by level, with a logo or name linked to its website, and a Become
 a sponsor button while sign-up is open. Donors follow the sponsors, by name only, while

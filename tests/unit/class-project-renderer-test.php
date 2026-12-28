@@ -292,6 +292,108 @@ final class Memml_Project_Renderer_Test extends TestCase {
 	}
 
 	/**
+	 * Builds a donation and a pledge, as Memml sends them.
+	 *
+	 * @param array $give   Donation fields to change.
+	 * @param array $pledge Pledge fields to change.
+	 * @return array[]
+	 */
+	private function both_actions( $give = array(), $pledge = array() ) {
+		return array(
+			array_merge(
+				array(
+					'kind'  => 'give',
+					'label' => 'Donate',
+					'url'   => 'https://give.example/lewis-house',
+					'note'  => 'Mail a check to 150 W Warren Ave. Memo: Lewis House',
+				),
+				$give
+			),
+			array_merge(
+				array(
+					'kind'  => 'pledge',
+					'label' => 'Promise a Gift',
+					'url'   => 'https://memml.com/river-city-neighbors/pledge/1',
+					'note'  => 'We will only ask once we reach $60,000.',
+				),
+				$pledge
+			),
+		);
+	}
+
+	/**
+	 * Both buttons show in Memml's order, each directly above its own note.
+	 *
+	 * @return void
+	 */
+	public function test_fundraising_shows_both_buttons_with_their_own_notes() {
+		$markup = $this->fundraising( array( 'actions' => $this->both_actions() ) );
+
+		self::assertMatchesRegularExpression(
+			'#>Donate</a></p><p class="memml-calendar__fundraising-note">Mail a check[^<]*</p></div><div[^>]*><p[^>]*><a[^>]*>Promise a Gift</a></p><p[^>]*>We will only ask#',
+			$markup
+		);
+		// The older single action, still in the feed, is not shown as well.
+		self::assertSame( 2, substr_count( $markup, '<a ' ) );
+		self::assertStringNotContainsString( 'Make a pledge', $markup );
+	}
+
+	/**
+	 * One action shows one button, and an empty list shows none.
+	 *
+	 * @return void
+	 */
+	public function test_fundraising_shows_one_button_or_none() {
+		$one = $this->fundraising( array( 'actions' => array_slice( $this->both_actions( array( 'note' => null ) ), 0, 1 ) ) );
+
+		self::assertSame( 1, substr_count( $one, '<a ' ) );
+		self::assertStringContainsString( '>Donate</a>', $one );
+		self::assertStringNotContainsString( 'fundraising-note', $one );
+
+		$none = $this->fundraising( array( 'actions' => array() ) );
+
+		self::assertStringContainsString( 'raised or pledged', $none );
+		self::assertStringNotContainsString( '<a ', $none );
+		self::assertStringNotContainsString( 'fundraising-note', $none );
+	}
+
+	/**
+	 * A donation can have a check line and no button.
+	 *
+	 * @return void
+	 */
+	public function test_fundraising_shows_a_note_without_a_button() {
+		$markup = $this->fundraising( array( 'actions' => $this->both_actions( array( 'url' => null ) ) ) );
+
+		self::assertStringContainsString( 'Mail a check to 150 W Warren Ave.', $markup );
+		self::assertStringNotContainsString( 'Donate', $markup );
+		self::assertStringContainsString( '>Promise a Gift</a>', $markup );
+	}
+
+	/**
+	 * Typed text is escaped, an unsafe address loses its button, and entries that
+	 * are not actions are ignored.
+	 *
+	 * @return void
+	 */
+	public function test_fundraising_actions_are_escaped_and_checked() {
+		$actions   = $this->both_actions(
+			array( 'url' => 'javascript:alert(1)' ),
+			array(
+				'label' => 'Pledge <b>now</b>',
+				'note'  => '<script>alert(1)</script>',
+			)
+		);
+		$actions[] = 'not an action';
+		$markup    = $this->fundraising( array( 'actions' => $actions ) );
+
+		self::assertStringNotContainsString( 'javascript:', $markup );
+		self::assertStringNotContainsString( 'Donate', $markup );
+		self::assertStringContainsString( 'Pledge &lt;b&gt;now&lt;/b&gt;', $markup );
+		self::assertStringNotContainsString( '<script', $markup );
+	}
+
+	/**
 	 * Visitors never see a reason; editors always do.
 	 *
 	 * @return void

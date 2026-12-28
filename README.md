@@ -413,8 +413,9 @@ without a page load.
 Two blocks show one Memml project each. The project is their only setting.
 
 - **Memml Fundraising** or `[memml_fundraising project="…"]` shows the project's
-  name, the amount raised and pledged, a bar when there is a goal, the date, a
-  button, and a note. It works while **Show this on our website** is on in the
+  name, the amount raised and pledged, a bar when there is a goal, the date, and a
+  button for each thing the project accepts: donations, pledges, or both. Each
+  button has its own note under it. It works while **Show this on our website** is on in the
   project's Memml settings, which also preview it.
 - **Memml Sponsors** or `[memml_sponsors project="…"]` shows every sponsor marked
   Paid, under a heading for each sponsorship level: the logo when Memml has one,

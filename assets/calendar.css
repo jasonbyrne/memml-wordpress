@@ -1288,6 +1288,16 @@
 	background: repeating-linear-gradient(-45deg, var(--memml-accent) 0 0.25rem, color-mix(in srgb, var(--memml-accent) 35%, transparent) 0.25rem 0.5rem);
 }
 
+/* A button and its own note, closer to each other than to the next button. */
+:where(.memml-calendar__fundraising-action) {
+	display: grid;
+	gap: 0.35rem;
+}
+
+:where(.memml-calendar__fundraising-action) > p {
+	margin: 0;
+}
+
 /* One project's sponsors, grouped by level. */
 :where(.memml-calendar--sponsors) {
 	display: grid;
